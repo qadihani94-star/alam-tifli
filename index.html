@@ -412,6 +412,87 @@ function speakLetter() {
   document.getElementById("loloStart").onclick = restart;
 })();
 
+(function () {
+  const old = document.getElementById("loloNumbers");
+  if (old) old.remove();
+
+  const game = document.createElement("section");
+  game.id = "loloNumbers";
+  game.style.cssText =
+    "max-width:450px;margin:25px auto;padding:20px;" +
+    "background:#fff3d9;border-radius:20px;text-align:center;" +
+    "font-family:Arial;color:#594126";
+
+  let answer = 1;
+  let stars = 0;
+
+  game.innerHTML = `
+    <h2>🦁 لولو والأرقام</h2>
+    <h3>⭐ نجومك: <span id="numStars">0</span></h3>
+    <p>اختر الرقم الصحيح</p>
+    <h1 id="numQuestion" style="font-size:55px">1</h1>
+    <div id="numChoices"></div>
+    <h3 id="numMessage">هيا نلعب يا بطل!</h3>
+    <button id="numStart">ابدأ اللعب 🎮</button>
+  `;
+
+  document.body.appendChild(game);
+
+  function say(t) {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const s = new SpeechSynthesisUtterance(t);
+    s.lang = "ar-SA";
+    speechSynthesis.speak(s);
+  }
+
+  function next() {
+    answer = Math.floor(Math.random() * 20) + 1;
+    document.getElementById("numQuestion").textContent = answer;
+
+    const choices = [answer];
+    while (choices.length < 3) {
+      const n = Math.floor(Math.random() * 20) + 1;
+      if (!choices.includes(n)) choices.push(n);
+    }
+
+    choices.sort(() => Math.random() - 0.5);
+    const area = document.getElementById("numChoices");
+    area.innerHTML = "";
+
+    choices.forEach(n => {
+      const b = document.createElement("button");
+      b.textContent = n;
+      b.style.cssText =
+        "font-size:27px;padding:15px 22px;margin:7px;" +
+        "border:0;border-radius:12px;background:#b8e5ff";
+      b.onclick = () => {
+        if (n === answer) {
+          stars++;
+          document.getElementById("numStars").textContent = stars;
+          document.getElementById("numMessage").textContent =
+            "أحسنت! ⭐ إجابة صحيحة";
+          say("أحسنت يا بطل");
+          setTimeout(next, 1200);
+        } else {
+          document.getElementById("numMessage").textContent =
+            "حاول مرة ثانية ❤️";
+          say("حاول مرة أخرى");
+        }
+      };
+      area.appendChild(b);
+    });
+
+    say("اختر الرقم " + answer);
+  }
+
+  document.getElementById("numStart").onclick = () => {
+    stars = 0;
+    document.getElementById("numStars").textContent = 0;
+    next();
+  };
+})();
+
 </script>
 </body>
 </html>
